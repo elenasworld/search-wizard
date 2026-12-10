@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNDA4MjcxNzE3NjMxMzg1MzU1MyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzA2ODQ0NzkyNDViMWY3ZDRfZ2xvYmFsX2FyY2hpdmVfc2VhcmNoX2h1Yi5odG1sLTcxMSJ9LCJleHAiOjE3OTY5MzAzOTEsImlhdCI6MTc5NjkyNjc5MSwiYWxnIjoiUlMyNTYifQ.KCF-AcBi5kqcSomhKC3jt96Tbc0VaR2rkXqZ9pnggiSLE3s1kS4_Eel_A3lJ1vD4E14taQh6arLM8-kiOpogCkrMtmz_cewbIKgB8NtLlSkpW_ESQsgHkR-hGHnIYlQoHBW6wo6M2MiJ3B5LJY6gNwkZMkxEAbgOj_PaOSIkGDo9AZvMThcojzxvlCtGHRJGzerxkR-D70BPOVHdTrFeqI-yClt8yhh8cd3ATrkZZUkmeQuuu9pknVJmWAEnMS5TPR57ZCMdcuYKd3oxSYflPuHBzyXBG2B7V4s0I76C4OkxbfOTfzjtCH0zpaIVVeIvNH0W6HflkFUcaRIl2mkN0Q","c_0684479245b1f7d4_global_archive_search_hub.html-711")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Global Archive Search Hub — Luxury Sourcing Index</title>
+
+  <!-- Apple iOS & Standard PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Archive Hub">
+  <meta name="application-name" content="Archive Hub">
+  <meta name="theme-color" content="#0f0f11">
+  <meta name="description" content="Multi-region luxury archive clothing search launcher for US, Japan, and Europe.">
+
+  <!-- Dynamic PWA Manifest & Apple Touch Icon Placeholders -->
+  <link id="pwa-manifest" rel="manifest" href="">
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="favicon-icon" rel="icon" type="image/png" href="">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            stoneBg: '#F7F6F2',
+            surface: '#FFFFFF',
+            surfaceSubtle: '#EFECE6',
+            borderHairline: '#E2E0D8',
+            borderStrong: '#C8C5BA',
+            ink: '#141413',
+            inkMuted: '#63615B',
+            olive: '#4A5442',
+            terracotta: '#9E4731',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F7F6F2;
+      color: #141413;
+      -webkit-font-smoothing: antialiased;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F7F6F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C8C5BA;
+      border-radius: 3px;
+    }
+    .pill-active {
+      background-color: #141413 !important;
+      color: #F7F6F2 !important;
+      border-color: #141413 !important;
+    }
+    .tag-active {
+      background-color: #4A5442 !important;
+      color: #FFFFFF !important;
+      border-color: #4A5442 !important;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, -apple-system, BlinkMacSystemFont, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-3{left:0.75rem}.right-5{right:1.25rem}.top-0{top:0px}.top-2{top:0.5rem}.z-30{z-index:30}.z-50{z-index:50}.col-span-1{grid-column:span 1 / span 1}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:0.375rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-full{width:100%}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.translate-y-20{--tw-translate-y:5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-borderHairline > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 224 216 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-t-lg{border-top-left-radius:0.5rem;border-top-right-radius:0.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l{border-left-width:1px}.border-t{border-top-width:1px}.border-borderHairline{--tw-border-opacity:1;border-color:rgb(226 224 216 / var(--tw-border-opacity, 1))}.border-borderStrong{--tw-border-opacity:1;border-color:rgb(200 197 186 / var(--tw-border-opacity, 1))}.border-ink{--tw-border-opacity:1;border-color:rgb(20 20 19 / var(--tw-border-opacity, 1))}.bg-ink{--tw-bg-opacity:1;background-color:rgb(20 20 19 / var(--tw-bg-opacity, 1))}.bg-ink\/60{background-color:rgb(20 20 19 / 0.6)}.bg-olive{--tw-bg-opacity:1;background-color:rgb(74 84 66 / var(--tw-bg-opacity, 1))}.bg-stoneBg{--tw-bg-opacity:1;background-color:rgb(247 246 242 / var(--tw-bg-opacity, 1))}.bg-stoneBg\/50{background-color:rgb(247 246 242 / 0.5)}.bg-stoneBg\/90{background-color:rgb(247 246 242 / 0.9)}.bg-surface{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-surfaceSubtle{--tw-bg-opacity:1;background-color:rgb(239 236 230 / var(--tw-bg-opacity, 1))}.bg-terracotta{--tw-bg-opacity:1;background-color:rgb(158 71 49 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-stoneBg\/60{background-color:rgb(247 246 242 / 0.6)}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.pb-3{padding-bottom:0.75rem}.pb-8{padding-bottom:2rem}.pl-2{padding-left:0.5rem}.pl-4{padding-left:1rem}.pl-7{padding-left:1.75rem}.pr-1{padding-right:0.25rem}.pr-2{padding-right:0.5rem}.pr-4{padding-right:1rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-ink{--tw-text-opacity:1;color:rgb(20 20 19 / var(--tw-text-opacity, 1))}.text-inkMuted{--tw-text-opacity:1;color:rgb(99 97 91 / var(--tw-text-opacity, 1))}.text-olive{--tw-text-opacity:1;color:rgb(74 84 66 / var(--tw-text-opacity, 1))}.text-stoneBg{--tw-text-opacity:1;color:rgb(247 246 242 / var(--tw-text-opacity, 1))}.text-terracotta{--tw-text-opacity:1;color:rgb(158 71 49 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.accent-ink{accent-color:#141413}.opacity-0{opacity:0}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-ink *::selection{--tw-bg-opacity:1;background-color:rgb(20 20 19 / var(--tw-bg-opacity, 1))}.selection\:text-stoneBg *::selection{--tw-text-opacity:1;color:rgb(247 246 242 / var(--tw-text-opacity, 1))}.selection\:bg-ink::selection{--tw-bg-opacity:1;background-color:rgb(20 20 19 / var(--tw-bg-opacity, 1))}.selection\:text-stoneBg::selection{--tw-text-opacity:1;color:rgb(247 246 242 / var(--tw-text-opacity, 1))}.hover\:border-borderStrong:hover{--tw-border-opacity:1;border-color:rgb(200 197 186 / var(--tw-border-opacity, 1))}.hover\:border-ink:hover{--tw-border-opacity:1;border-color:rgb(20 20 19 / var(--tw-border-opacity, 1))}.hover\:border-olive:hover{--tw-border-opacity:1;border-color:rgb(74 84 66 / var(--tw-border-opacity, 1))}.hover\:bg-inkMuted:hover{--tw-bg-opacity:1;background-color:rgb(99 97 91 / var(--tw-bg-opacity, 1))}.hover\:bg-olive:hover{--tw-bg-opacity:1;background-color:rgb(74 84 66 / var(--tw-bg-opacity, 1))}.hover\:bg-stoneBg:hover{--tw-bg-opacity:1;background-color:rgb(247 246 242 / var(--tw-bg-opacity, 1))}.hover\:bg-surfaceSubtle:hover{--tw-bg-opacity:1;background-color:rgb(239 236 230 / var(--tw-bg-opacity, 1))}.hover\:bg-terracotta:hover{--tw-bg-opacity:1;background-color:rgb(158 71 49 / var(--tw-bg-opacity, 1))}.hover\:bg-surface:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:text-terracotta:hover{--tw-text-opacity:1;color:rgb(158 71 49 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-ink:focus{--tw-border-opacity:1;border-color:rgb(20 20 19 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.group:hover .group-hover\:text-ink{--tw-text-opacity:1;color:rgb(20 20 19 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="min-h-screen flex flex-col selection:bg-ink selection:text-stoneBg">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-ink text-stoneBg px-4 py-2.5 rounded-md shadow-lg border border-borderStrong flex items-center gap-2.5 text-xs font-mono">
+      <span class="w-2 h-2 rounded-full bg-terracotta inline-block"></span>
+      <span id="toast-msg">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- iPhone Install Guide Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeInstallModal(event)">
+    <div class="bg-surface border border-borderStrong rounded-lg max-w-md w-full p-5 shadow-xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-borderHairline pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-sm bg-ink inline-block"></span>
+          <h3 class="text-sm font-semibold tracking-tight">Install on iPhone &amp; Host Free</h3>
+        </div>
+        <button onclick="toggleInstallModal()" class="text-xs font-mono text-inkMuted hover:text-terracotta">CLOSE [×]</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-ink leading-relaxed">
+        <div class="p-3 rounded-md bg-stoneBg border border-borderHairline space-y-1.5">
+          <p class="font-mono text-[11px] font-medium text-olive uppercase">Step 1 // Host Online (100% Free)</p>
+          <p class="text-inkMuted">Click <strong class="text-ink">SAVE INDEX.HTML</strong> to download this single file, then drag &amp; drop it onto <span class="font-mono text-ink underline">app.netlify.com/drop</span> or upload it to <span class="font-mono text-ink">GitHub Pages</span> to get your permanent HTTPS link.</p>
+        </div>
+
+        <div class="p-3 rounded-md bg-stoneBg border border-borderHairline space-y-1.5">
+          <p class="font-mono text-[11px] font-medium text-terracotta uppercase">Step 2 // Add to iPhone Home Screen</p>
+          <ol class="list-decimal list-inside space-y-1 text-inkMuted">
+            <li>Open your hosted link in <strong class="text-ink">Safari</strong> on iPhone.</li>
+            <li>Tap the <strong class="text-ink">Share</strong> button <span class="font-mono bg-surface px-1 border border-borderHairline rounded">↑</span> at the bottom of the screen.</li>
+            <li>Scroll down and tap <strong class="text-ink">Add to Home Screen</strong>.</li>
+            <li>It installs with a custom <strong class="text-ink">AH</strong> archive icon and launches full-screen offline.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="downloadStandalone(); toggleInstallModal();" class="px-3.5 py-2 text-xs font-mono bg-ink text-stoneBg hover:bg-olive rounded-md transition">
+          DOWNLOAD INDEX.HTML
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Designer Modal -->
+  <div id="custom-designer-modal" class="hidden fixed inset-0 z-50 bg-ink/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeCustomDesignerModal(event)">
+    <div class="bg-surface border border-borderStrong rounded-lg max-w-md w-full p-5 shadow-xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-borderHairline pb-3">
+        <h3 class="text-sm font-semibold tracking-tight">Add Custom Archive Designer</h3>
+        <button onclick="toggleCustomDesignerModal()" class="text-xs font-mono text-inkMuted hover:text-terracotta">CLOSE [×]</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-mono text-[11px] text-inkMuted mb-1">DISPLAY NAME *</label>
+          <input type="text" id="new-designer-name" placeholder="e.g., Issey Miyake" class="w-full px-3 py-2 bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-mono text-[11px] text-inkMuted mb-1">EN / EU QUERY *</label>
+            <input type="text" id="new-designer-en" placeholder="e.g., Issey Miyake" class="w-full px-3 py-2 bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+          </div>
+          <div>
+            <label class="block font-mono text-[11px] text-inkMuted mb-1">JAPANESE (KATAKANA)</label>
+            <input type="text" id="new-designer-jp" placeholder="e.g., イッセイミヤケ" class="w-full px-3 py-2 bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] text-inkMuted mb-1">ORIGIN / ERA NOTE</label>
+          <input type="text" id="new-designer-origin" placeholder="e.g., JP // PLEATS ARCHIVE" class="w-full px-3 py-2 bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] text-inkMuted mb-1">ERA / LINE TAGS (COMMA SEPARATED)</label>
+          <input type="text" id="new-designer-tags" placeholder="e.g., Plantation, 初期, 90s, Pleats Please" class="w-full px-3 py-2 bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-borderHairline">
+        <button onclick="toggleCustomDesignerModal()" class="px-3 py-1.5 text-xs font-mono border border-borderHairline rounded-md hover:bg-stoneBg">CANCEL</button>
+        <button onclick="saveCustomDesigner()" class="px-3.5 py-1.5 text-xs font-mono bg-ink text-stoneBg hover:bg-olive rounded-md transition">SAVE DESIGNER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Editorial Header -->
+  <header class="border-b border-borderHairline bg-stoneBg/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 border border-ink rounded-sm">INDEX // ARCHIVE</span>
+          <span class="text-[11px] font-mono text-inkMuted">US · JP · EU</span>
+          <!-- Dynamic PWA Status Badge -->
+          <span id="pwa-status-badge" class="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded-sm bg-surfaceSubtle border border-borderStrong text-inkMuted">
+            <span id="pwa-status-dot" class="w-1.5 h-1.5 rounded-full bg-olive"></span>
+            <span id="pwa-status-text">PWA Ready (Host for Offline SW)</span>
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-medium tracking-tight mt-1">Global Archive Search Hub</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleSizeDrawer()" class="px-3 py-1.5 text-xs font-mono border border-borderStrong bg-surface hover:bg-surfaceSubtle rounded-md transition flex items-center gap-1.5">
+          <span>SIZE MATRIX</span>
+          <span class="text-inkMuted">[IT/FR/JP]</span>
+        </button>
+        <button onclick="toggleInstallModal()" class="px-3 py-1.5 text-xs font-mono border border-borderStrong bg-surface hover:bg-surfaceSubtle rounded-md transition flex items-center gap-1.5">
+          <span>IPHONE INSTALL</span>
+        </button>
+        <button onclick="downloadStandalone()" class="px-3 py-1.5 text-xs font-mono border border-ink bg-ink text-stoneBg hover:bg-olive hover:border-olive rounded-md transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>SAVE INDEX.HTML</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible International Size Matrix Drawer -->
+    <div id="size-drawer" class="hidden border-t border-borderHairline bg-surface">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-inkMuted">Archive Women's &amp; Unisex Conversion Reference</span>
+          <button onclick="toggleSizeDrawer()" class="text-xs font-mono text-terracotta hover:underline">CLOSE [×]</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <thead>
+              <tr class="border-b border-borderHairline text-inkMuted">
+                <th class="py-2 pr-4">ALPHA</th>
+                <th class="py-2 px-4">US</th>
+                <th class="py-2 px-4">ITALY (IT)</th>
+                <th class="py-2 px-4">FRANCE (FR)</th>
+                <th class="py-2 px-4">JAPAN (JP / CDG / YOHJI)</th>
+                <th class="py-2 pl-4">UK</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-borderHairline">
+              <tr>
+                <td class="py-2 pr-4 font-medium">XS</td>
+                <td class="py-2 px-4">US 0–2</td>
+                <td class="py-2 px-4">IT 36–38</td>
+                <td class="py-2 px-4">FR 32–34</td>
+                <td class="py-2 px-4">JP 5–7 / Size 1 (XS/S)</td>
+                <td class="py-2 pl-4">UK 4–6</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium">S</td>
+                <td class="py-2 px-4">US 2–4</td>
+                <td class="py-2 px-4">IT 38–40</td>
+                <td class="py-2 px-4">FR 34–36</td>
+                <td class="py-2 px-4">JP 7–9 / Size 1–2</td>
+                <td class="py-2 pl-4">UK 6–8</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium">M</td>
+                <td class="py-2 px-4">US 4–6</td>
+                <td class="py-2 px-4">IT 40–42</td>
+                <td class="py-2 px-4">FR 36–38</td>
+                <td class="py-2 px-4">JP 9–11 / Size 2–3</td>
+                <td class="py-2 pl-4">UK 8–10</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium">L</td>
+                <td class="py-2 px-4">US 6–8</td>
+                <td class="py-2 px-4">IT 42–44</td>
+                <td class="py-2 px-4">FR 38–40</td>
+                <td class="py-2 px-4">JP 11–13 / Size 3–4</td>
+                <td class="py-2 pl-4">UK 10–12</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium">XL</td>
+                <td class="py-2 px-4">US 10</td>
+                <td class="py-2 px-4">IT 46</td>
+                <td class="py-2 px-4">FR 42</td>
+                <td class="py-2 px-4">JP 15 / Size 4–5</td>
+                <td class="py-2 pl-4">UK 14</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Saved Presets Bar -->
+    <section class="bg-surface border border-borderHairline rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-inkMuted mr-1">SAVED HUNTS:</span>
+        <div id="saved-presets-container" class="flex flex-wrap gap-1.5">
+        <div class="inline-flex items-center bg-stoneBg border border-borderHairline rounded-md overflow-hidden text-xs">
+          <button onclick="applyPreset(0)" class="px-2.5 py-1 hover:bg-surfaceSubtle font-medium transition">
+            Hishinuma Pleats JP
+          </button>
+          <button onclick="deletePreset(0)" title="Remove bookmark" class="px-1.5 py-1 text-inkMuted hover:text-terracotta border-l border-borderHairline transition">
+            ×
+          </button>
+        </div>
+      
+        <div class="inline-flex items-center bg-stoneBg border border-borderHairline rounded-md overflow-hidden text-xs">
+          <button onclick="applyPreset(1)" class="px-2.5 py-1 hover:bg-surfaceSubtle font-medium transition">
+            90s Prada Sport
+          </button>
+          <button onclick="deletePreset(1)" title="Remove bookmark" class="px-1.5 py-1 text-inkMuted hover:text-terracotta border-l border-borderHairline transition">
+            ×
+          </button>
+        </div>
+      
+        <div class="inline-flex items-center bg-stoneBg border border-borderHairline rounded-md overflow-hidden text-xs">
+          <button onclick="applyPreset(2)" class="px-2.5 py-1 hover:bg-surfaceSubtle font-medium transition">
+            Malo 100% Cashmere
+          </button>
+          <button onclick="deletePreset(2)" title="Remove bookmark" class="px-1.5 py-1 text-inkMuted hover:text-terracotta border-l border-borderHairline transition">
+            ×
+          </button>
+        </div>
+      
+        <div class="inline-flex items-center bg-stoneBg border border-borderHairline rounded-md overflow-hidden text-xs">
+          <button onclick="applyPreset(3)" class="px-2.5 py-1 hover:bg-surfaceSubtle font-medium transition">
+            CdG AD199 Archive
+          </button>
+          <button onclick="deletePreset(3)" title="Remove bookmark" class="px-1.5 py-1 text-inkMuted hover:text-terracotta border-l border-borderHairline transition">
+            ×
+          </button>
+        </div>
+      </div>
+      </div>
+      <button onclick="saveCurrentPreset()" class="shrink-0 text-xs font-mono px-3 py-1.5 border border-borderStrong hover:border-ink rounded-md bg-stoneBg transition">
+        + BOOKMARK CURRENT QUERY
+      </button>
+    </section>
+
+    <!-- Primary Query Builder Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Designer & Garment Selection (7 cols) -->
+      <div class="lg:col-span-7 bg-surface border border-borderHairline rounded-lg p-5 space-y-5">
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-xs font-mono uppercase tracking-wider text-inkMuted">01 // Select Archive Designer</label>
+            <div class="flex items-center gap-2">
+              <span id="designer-origin-badge" class="text-[11px] font-mono text-olive">JP // 90s SCULPTURAL</span>
+              <button onclick="toggleCustomDesignerModal()" class="text-[11px] font-mono px-2 py-0.5 border border-borderStrong rounded bg-stoneBg hover:border-ink transition">
+                + ADD DESIGNER
+              </button>
+            </div>
+          </div>
+          
+          <!-- Designer Pills (Built-in + Custom) -->
+          <div id="designer-pills" class="flex flex-wrap gap-1.5 mb-3">
+          <button id="pill-hishinuma" onclick="selectDesigner('hishinuma')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition pill-active">
+            Yoshiki Hishinuma
+          </button>
+        
+          <button id="pill-cdg" onclick="selectDesigner('cdg')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Comme des Garçons
+          </button>
+        
+          <button id="pill-girbaud" onclick="selectDesigner('girbaud')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Marithé + François Girbaud
+          </button>
+        
+          <button id="pill-pleinsud" onclick="selectDesigner('pleinsud')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Plein Sud
+          </button>
+        
+          <button id="pill-yohji" onclick="selectDesigner('yohji')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Yohji Yamamoto
+          </button>
+        
+          <button id="pill-paolafrani" onclick="selectDesigner('paolafrani')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Paola Frani
+          </button>
+        
+          <button id="pill-malo" onclick="selectDesigner('malo')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Malo
+          </button>
+        
+          <button id="pill-cucinelli" onclick="selectDesigner('cucinelli')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Brunello Cucinelli
+          </button>
+        
+          <button id="pill-prada" onclick="selectDesigner('prada')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Prada
+          </button>
+        
+          <button id="pill-miumiu" onclick="selectDesigner('miumiu')" class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Miu Miu
+          </button>
+        </div>
+
+          <!-- Custom Designer / Override Input -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[11px] font-mono text-inkMuted mb-1">LATIN / EN / EU QUERY NAME</label>
+              <input type="text" id="input-designer-en" oninput="updateAll()" placeholder="e.g., Yoshiki Hishinuma" class="w-full px-3 py-2 text-sm bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink transition">
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono text-inkMuted mb-1">JAPANESE (KATAKANA / KANJI)</label>
+              <input type="text" id="input-designer-jp" oninput="updateAll()" placeholder="e.g., ヨシキヒシヌマ" class="w-full px-3 py-2 text-sm bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink transition">
+            </div>
+          </div>
+        </div>
+
+        <!-- Designer-Specific Archive Tags -->
+        <div class="pt-2 border-t border-borderHairline">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-mono uppercase tracking-wider text-inkMuted">02 // Designer Era &amp; Line Tags (Click to Append)</label>
+            <button onclick="clearSelectedTags()" class="text-[11px] font-mono text-inkMuted hover:text-terracotta">CLEAR TAGS</button>
+          </div>
+          <div id="designer-archive-tags" class="flex flex-wrap gap-1.5">
+          <button onclick="toggleArchiveTag(0)" class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ">
+            + 初期 (Early Era)
+          </button>
+        
+          <button onclick="toggleArchiveTag(1)" class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ">
+            + プリーツ (Pleats)
+          </button>
+        
+          <button onclick="toggleArchiveTag(2)" class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ">
+            + 立体 (3D/Sculptural)
+          </button>
+        
+          <button onclick="toggleArchiveTag(3)" class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ">
+            + 菱沼良樹 (Kanji)
+          </button>
+        
+          <button onclick="toggleArchiveTag(4)" class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ">
+            + 90s
+          </button>
+        </div>
+        </div>
+
+        <!-- Garment Type + Auto-Translation Chips -->
+        <div class="pt-2 border-t border-borderHairline">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-mono uppercase tracking-wider text-inkMuted">03 // Garment / Keyword (Auto-Translates)</label>
+            <span class="text-[11px] font-mono text-inkMuted">EN → JP / IT / FR</span>
+          </div>
+          <div class="flex gap-2 mb-2.5">
+            <input type="text" id="input-garment" oninput="handleGarmentInput()" placeholder="Type garment (e.g. jacket, pleated, knit, bag) or leave blank..." class="flex-1 px-3 py-2 text-sm bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink transition">
+            <button onclick="clearGarment()" class="px-3 py-2 text-xs font-mono border border-borderHairline rounded-md hover:bg-stoneBg text-inkMuted">RESET</button>
+          </div>
+          <div id="garment-chips" class="flex flex-wrap gap-1.5">
+          <button onclick="selectGarmentChip(0)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Jacket
+          </button>
+        
+          <button onclick="selectGarmentChip(1)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Coat
+          </button>
+        
+          <button onclick="selectGarmentChip(2)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Knit / Sweater
+          </button>
+        
+          <button onclick="selectGarmentChip(3)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Top / Shirt
+          </button>
+        
+          <button onclick="selectGarmentChip(4)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Skirt
+          </button>
+        
+          <button onclick="selectGarmentChip(5)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Pants / Denim
+          </button>
+        
+          <button onclick="selectGarmentChip(6)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Dress
+          </button>
+        
+          <button onclick="selectGarmentChip(7)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Bag
+          </button>
+        
+          <button onclick="selectGarmentChip(8)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Shoes
+          </button>
+        
+          <button onclick="selectGarmentChip(9)" class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ">
+            Accessories
+          </button>
+        </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Modifiers, Budget & Live Query Inspector (5 cols) -->
+      <div class="lg:col-span-5 flex flex-col justify-between bg-surface border border-borderHairline rounded-lg p-5 space-y-5">
+        <div class="space-y-4">
+          <label class="block text-xs font-mono uppercase tracking-wider text-inkMuted">04 // Search Modifiers &amp; Budget</label>
+          
+          <!-- Toggles -->
+          <div class="space-y-2">
+            <label class="flex items-center justify-between p-2.5 rounded-md bg-stoneBg border border-borderHairline cursor-pointer hover:border-borderStrong transition">
+              <div>
+                <div class="text-xs font-medium">Sort by Newly Listed</div>
+                <div class="text-[11px] text-inkMuted">Prioritize fresh drops across eBay, Vinted, Mercari, Yahoo! JP</div>
+              </div>
+              <input type="checkbox" id="toggle-newest" checked="" onchange="updateAll()" class="w-4 h-4 accent-ink rounded cursor-pointer">
+            </label>
+
+            <label class="flex items-center justify-between p-2.5 rounded-md bg-stoneBg border border-borderHairline cursor-pointer hover:border-borderStrong transition">
+              <div>
+                <div class="text-xs font-medium">Append Archive / Early Era Terms</div>
+                <div class="text-[11px] text-inkMuted">Adds <span class="font-mono">archive</span> (EN/EU) &amp; <span class="font-mono">アーカイブ / 初期</span> (JP)</div>
+              </div>
+              <input type="checkbox" id="toggle-archive" onchange="updateAll()" class="w-4 h-4 accent-ink rounded cursor-pointer">
+            </label>
+
+            <label class="flex items-center justify-between p-2.5 rounded-md bg-stoneBg border border-borderHairline cursor-pointer hover:border-borderStrong transition">
+              <div>
+                <div class="text-xs font-medium">Include 90s / 00s Era Filter</div>
+                <div class="text-[11px] text-inkMuted">Appends <span class="font-mono">90s</span> to narrow vintage runway eras</div>
+              </div>
+              <input type="checkbox" id="toggle-era" onchange="updateAll()" class="w-4 h-4 accent-ink rounded cursor-pointer">
+            </label>
+          </div>
+
+          <!-- Budget & Currency Converter -->
+          <div class="pt-2 border-t border-borderHairline">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-inkMuted">Max Budget (USD)</span>
+              <span class="text-[11px] font-mono text-inkMuted">Optional Price Ceiling</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-1 relative">
+                <span class="absolute left-3 top-2 text-sm font-mono text-inkMuted">$</span>
+                <input type="number" id="input-max-usd" oninput="updateAll()" placeholder="Any" min="0" step="10" class="w-full pl-7 pr-2 py-1.5 text-sm font-mono bg-stoneBg border border-borderHairline rounded-md focus:outline-none focus:border-ink">
+              </div>
+              <div class="col-span-2 grid grid-cols-2 gap-2 bg-stoneBg border border-borderHairline rounded-md px-3 py-1.5 font-mono text-xs items-center">
+                <div>
+                  <span class="text-inkMuted block text-[10px]">JPY MAX</span>
+                  <span id="converted-jpy" class="font-medium">¥ —</span>
+                </div>
+                <div class="border-l border-borderHairline pl-2">
+                  <span class="text-inkMuted block text-[10px]">EUR MAX</span>
+                  <span id="converted-eur" class="font-medium">€ —</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editable FX Rates -->
+            <div class="mt-2 flex items-center gap-3 text-[11px] font-mono text-inkMuted">
+              <span>FX: $1 =</span>
+              <label class="flex items-center gap-1">
+                <span>¥</span>
+                <input type="number" id="fx-jpy" value="152" oninput="updateAll()" class="w-12 bg-transparent border-b border-borderStrong text-ink text-center focus:outline-none">
+              </label>
+              <label class="flex items-center gap-1">
+                <span>€</span>
+                <input type="number" id="fx-eur" value="0.92" step="0.01" oninput="updateAll()" class="w-12 bg-transparent border-b border-borderStrong text-ink text-center focus:outline-none">
+              </label>
+              <label class="flex items-center gap-1">
+                <span>£</span>
+                <input type="number" id="fx-gbp" value="0.78" step="0.01" oninput="updateAll()" class="w-12 bg-transparent border-b border-borderStrong text-ink text-center focus:outline-none">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Query Strings (For Mobile App Copy-Paste) -->
+        <div class="pt-3 border-t border-borderHairline space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-inkMuted">Generated Query Strings (Tap to Copy)</span>
+          </div>
+          <div class="space-y-1.5 font-mono text-xs">
+            <div onclick="copyQuery('en')" class="flex items-center justify-between p-2 rounded bg-stoneBg hover:bg-surfaceSubtle border border-borderHairline cursor-pointer transition group">
+              <div class="truncate pr-2"><span class="text-inkMuted mr-1.5">EN:</span><span id="preview-en" class="text-ink">Yoshiki Hishinuma</span></div>
+              <span class="text-[10px] text-inkMuted group-hover:text-ink shrink-0">COPY</span>
+            </div>
+            <div onclick="copyQuery('jp')" class="flex items-center justify-between p-2 rounded bg-stoneBg hover:bg-surfaceSubtle border border-borderHairline cursor-pointer transition group">
+              <div class="truncate pr-2"><span class="text-terracotta mr-1.5">JP:</span><span id="preview-jp" class="text-ink">ヨシキヒシヌマ</span></div>
+              <span class="text-[10px] text-inkMuted group-hover:text-ink shrink-0">COPY</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div onclick="copyQuery('it')" class="flex items-center justify-between p-2 rounded bg-stoneBg hover:bg-surfaceSubtle border border-borderHairline cursor-pointer transition group">
+                <div class="truncate pr-1"><span class="text-olive mr-1">IT:</span><span id="preview-it" class="text-ink">Yoshiki Hishinuma</span></div>
+                <span class="text-[10px] text-inkMuted group-hover:text-ink shrink-0">COPY</span>
+              </div>
+              <div onclick="copyQuery('fr')" class="flex items-center justify-between p-2 rounded bg-stoneBg hover:bg-surfaceSubtle border border-borderHairline cursor-pointer transition group">
+                <div class="truncate pr-1"><span class="text-olive mr-1">FR:</span><span id="preview-fr" class="text-ink">Yoshiki Hishinuma</span></div>
+                <span class="text-[10px] text-inkMuted group-hover:text-ink shrink-0">COPY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Region Platform Launchers -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- REGION 1: JAPAN PROXIES & MARKETS -->
+      <div class="bg-surface border border-borderHairline rounded-lg flex flex-col">
+        <div class="p-4 border-b border-borderHairline flex items-center justify-between bg-stoneBg/50 rounded-t-lg">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              <h2 class="text-sm font-semibold tracking-tight">Japan Proxies &amp; Domestic</h2>
+            </div>
+            <p class="text-[11px] font-mono text-inkMuted mt-0.5">Uses Katakana/Kanji query</p>
+          </div>
+          <button onclick="openRegion('jp')" class="px-2.5 py-1.5 text-[11px] font-mono bg-ink text-stoneBg hover:bg-terracotta rounded transition">
+            OPEN ALL JAPAN ↗
+          </button>
+        </div>
+        <div id="links-jp" class="p-4 space-y-2.5 flex-1">
+        <a href="https://buyee.jp/item/search/query/%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E?translationType=1&amp;sort=end&amp;order=d" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Buyee — Yahoo! Auctions JP</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              AUCTION / SNIPE ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Best for rare 90s Hishinuma, CdG, Yohji</p>
+        </a>
+      
+        <a href="https://buyee.jp/mercari/search?keyword=%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E&amp;sort=created_time&amp;order=desc" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Buyee — Mercari Japan</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              FIXED PRICE ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Fastest turnover for Japanese archive</p>
+        </a>
+      
+        <a href="https://zenmarket.jp/en/mercari.aspx?q=%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">ZenMarket — Multi-JP</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              MERCARI / RAKUMA / Y!JP ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Searches Mercari, Yahoo! &amp; Rakuma together</p>
+        </a>
+      
+        <a href="https://www.fromjapan.co.jp/japan/en/item/search/%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E/Al_11_1_1_1_1_1_1_1_1_1_1" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">FromJapan — Global Proxy</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              ALL JP SITES ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Aggregates Yahoo!, Rakuma, Surugaya &amp; more</p>
+        </a>
+      
+        <a href="https://www.2ndstreet.jp/search?keyword=%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E&amp;sortBy=arrival" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">2nd Street Japan</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              CURATED THRIFT ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Undervalued second-hand luxury chains</p>
+        </a>
+      
+        <a href="https://www.ragtag.jp/search?q=%E3%83%A8%E3%82%B7%E3%82%AD%E3%83%92%E3%82%B7%E3%83%8C%E3%83%9E&amp;s=1" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Ragtag Japan</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              ARCHIVE SPECIALIST ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Top Japanese designer consignment</p>
+        </a>
+      </div>
+      </div>
+
+      <!-- REGION 2: EUROPE & LOCAL MARKETS -->
+      <div class="bg-surface border border-borderHairline rounded-lg flex flex-col">
+        <div class="p-4 border-b border-borderHairline flex items-center justify-between bg-stoneBg/50 rounded-t-lg">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-olive"></span>
+              <h2 class="text-sm font-semibold tracking-tight">Europe &amp; Local Markets</h2>
+            </div>
+            <p class="text-[11px] font-mono text-inkMuted mt-0.5">Uses FR / IT / EN localized terms</p>
+          </div>
+          <button onclick="openRegion('eu')" class="px-2.5 py-1.5 text-[11px] font-mono bg-ink text-stoneBg hover:bg-olive rounded transition">
+            OPEN ALL EUROPE ↗
+          </button>
+        </div>
+        <div id="links-eu" class="p-4 space-y-2.5 flex-1">
+        <a href="https://www.vinted.fr/catalog?search_text=Yoshiki%20Hishinuma&amp;order=newest_first" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Vinted France</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              FR / BE / NL / ES / IT ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Huge pool for Girbaud, Plein Sud, CdG</p>
+        </a>
+      
+        <a href="https://www.vinted.it/catalog?search_text=Yoshiki%20Hishinuma&amp;order=newest_first" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Vinted Italy</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              ITALIAN ARCHIVE ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Best source for Prada, Miu Miu, Malo, Paola Frani</p>
+        </a>
+      
+        <a href="https://www.vinted.co.uk/catalog?search_text=Yoshiki%20Hishinuma&amp;order=newest_first" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Vinted UK</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              UK MARKET ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Strong for 90s/00s London &amp; European archive</p>
+        </a>
+      
+        <a href="https://www.subito.it/annunci-italia/vendita/abbigliamento-accessori/?q=Yoshiki%20Hishinuma" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Subito.it (Italy)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              LOCAL ITALIAN ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Direct Italian classifieds — hidden gems</p>
+        </a>
+      
+        <a href="https://www.leboncoin.fr/recherche?category=22&amp;text=Yoshiki%20Hishinuma" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Leboncoin (France)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              LOCAL FRENCH ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">French local market for Girbaud &amp; Plein Sud</p>
+        </a>
+      
+        <a href="https://es.wallapop.com/app/search?keywords=Yoshiki%20Hishinuma&amp;order_by=newest" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Wallapop (Spain / EU)</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              SOUTH EU ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Spanish &amp; Southern European listings</p>
+        </a>
+      </div>
+      </div>
+
+      <!-- REGION 3: US & GLOBAL RESALE -->
+      <div class="bg-surface border border-borderHairline rounded-lg flex flex-col">
+        <div class="p-4 border-b border-borderHairline flex items-center justify-between bg-stoneBg/50 rounded-t-lg">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-ink"></span>
+              <h2 class="text-sm font-semibold tracking-tight">US &amp; Global Platforms</h2>
+            </div>
+            <p class="text-[11px] font-mono text-inkMuted mt-0.5">Domestic &amp; authenticated luxury</p>
+          </div>
+          <button onclick="openRegion('us')" class="px-2.5 py-1.5 text-[11px] font-mono bg-ink text-stoneBg hover:bg-inkMuted rounded transition">
+            OPEN ALL US/GLOBAL ↗
+          </button>
+        </div>
+        <div id="links-us" class="p-4 space-y-2.5 flex-1">
+        <a href="https://www.ebay.com/sch/i.html?_nkw=Yoshiki%20Hishinuma&amp;_sop=10" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">eBay Global</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              WORLDWIDE ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Includes international sellers &amp; auctions</p>
+        </a>
+      
+        <a href="https://poshmark.com/search?query=Yoshiki%20Hishinuma&amp;type=listings&amp;sort_by=added_desc" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Poshmark US</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              CLOSET FINDS ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Great for mislabeled Malo, Cucinelli, Paola Frani</p>
+        </a>
+      
+        <a href="https://www.depop.com/search/?q=Yoshiki%20Hishinuma" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Depop</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              Y2K / ARCHIVE ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Strong for Miu Miu, Plein Sud, Girbaud</p>
+        </a>
+      
+        <a href="https://www.mercari.com/search/?keyword=Yoshiki%20Hishinuma&amp;sortBy=2" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Mercari US</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              DOMESTIC ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Quick-flip domestic listings</p>
+        </a>
+      
+        <a href="https://www.grailed.com/shop?query=Yoshiki%20Hishinuma&amp;sort=most_recent" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Grailed</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              ARCHIVE INDEX ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Curated menswear &amp; unisex archive</p>
+        </a>
+      
+        <a href="https://www.vestiairecollective.com/search/?q=Yoshiki%20Hishinuma" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">Vestiaire Collective</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              EU / US LUXURY ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">Authenticated European &amp; US designer pieces</p>
+        </a>
+      
+        <a href="https://www.therealreal.com/products?keywords=Yoshiki%20Hishinuma&amp;sort=newest" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">The RealReal</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              CONSIGNMENT ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">High volume — check poorly tagged items</p>
+        </a>
+      </div>
+      </div>
+
+    </section>
+
+    <!-- Pro Sourcing Tips Footer -->
+    <footer class="border-t border-borderHairline pt-5 pb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-inkMuted">
+      <div class="space-y-1">
+        <p class="font-mono text-[11px] text-ink">ARCHIVE SOURCING NOTE:</p>
+        <p>If clicking "OPEN ALL" only opens 1 tab on Safari/Chrome, tap <strong class="text-ink">Always Allow Pop-ups</strong> for this URL. On Japanese platforms, try searching with just the designer Katakana + <span class="font-mono text-ink">初期</span> (early era) to surface uncategorized archive gems.</p>
+      </div>
+      <div class="font-mono text-[11px] shrink-0">
+        PWA READY // LOCAL-FIRST
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 0. DYNAMIC PWA BOOTSTRAPPER (ICONS, MANIFEST, SERVICE WORKER)
+    // =========================================================================
+    function generateAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Deep charcoal editorial background (#0f0f11)
+      ctx.fillStyle = '#0f0f11';
+      ctx.fillRect(0, 0, size, size);
+
+      // Subtle inner archive border frame
+      const inset = Math.round(size * 0.08);
+      ctx.strokeStyle = '#38383d';
+      ctx.lineWidth = Math.max(2, Math.round(size * 0.012));
+      ctx.strokeRect(inset, inset, size - inset * 2, size - inset * 2);
+
+      // Warm terracotta/amber archive tag accent bar at top-left
+      const tagW = Math.round(size * 0.22);
+      const tagH = Math.max(4, Math.round(size * 0.025));
+      ctx.fillStyle = '#9E4731';
+      ctx.fillRect(inset * 1.6, inset * 1.6, tagW, tagH);
+
+      // Monogram "AH" in warm bone (#F7F6F2)
+      ctx.fillStyle = '#F7F6F2';
+      ctx.font = `600 ${Math.round(size * 0.36)}px -apple-system, BlinkMacSystemFont, "Inter", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('AH', size / 2, size * 0.51);
+
+      // Micro index code at bottom
+      ctx.fillStyle = '#9a968c';
+      ctx.font = `500 ${Math.round(size * 0.085)}px "JetBrains Mono", monospace`;
+      ctx.fillText('ARCHIVE // IDX', size / 2, size * 0.78);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initPWA() {
+      try {
+        // 1. Generate crisp PNG icons via Canvas for iOS & Android
+        const icon180 = generateAppIconDataUrl(180);
+        const icon192 = generateAppIconDataUrl(192);
+        const icon512 = generateAppIconDataUrl(512);
+
+        const appleIconEl = document.getElementById('apple-touch-icon');
+        if (appleIconEl) appleIconEl.href = icon180;
+
+        const favIconEl = document.getElementById('favicon-icon');
+        if (favIconEl) favIconEl.href = icon192;
+
+        // 2. Inject Dynamic Web App Manifest via Blob URL
+        const manifestObj = {
+          name: 'Global Archive Search Hub',
+          short_name: 'Archive Hub',
+          description: 'Multi-region luxury archive clothing search launcher for US, Japan, and Europe.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#0f0f11',
+          theme_color: '#0f0f11',
+          orientation: 'portrait-primary',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestEl = document.getElementById('pwa-manifest');
+        if (manifestEl) manifestEl.href = manifestUrl;
+
+        // 3. Detect Standalone Mode (iPhone Home Screen launch)
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const statusTextEl = document.getElementById('pwa-status-text');
+        const statusDotEl = document.getElementById('pwa-status-dot');
+
+        if (isStandalone) {
+          statusTextEl.textContent = 'Standalone Mode';
+          statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-terracotta';
+        }
+
+        // 4. Register Inline Offline Service Worker when served over HTTPS or localhost
+        const isSecureContext = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        if ('serviceWorker' in navigator && isSecureContext) {
+          const swCode = `
+            const CACHE_NAME = 'archive-hub-cache-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => {
+                  return cache.addAll([self.registration.scope]).catch(() => {});
+                })
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request).then((response) => {
+                    if (response && response.status === 200) {
+                      const clone = response.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                    }
+                    return response;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl)
+            .then(() => {
+              if (!isStandalone) {
+                statusTextEl.textContent = 'PWA Ready / Offline Cached';
+                statusDotEl.className = 'w-1.5 h-1.5 rounded-full bg-olive';
+              }
+            })
+            .catch(() => {
+              if (!isStandalone) {
+                statusTextEl.textContent = 'PWA Ready (Single-File)';
+              }
+            });
+        } else if (!isStandalone) {
+          statusTextEl.textContent = 'PWA Ready (Host for Offline SW)';
+        }
+      } catch (err) {
+        console.warn('PWA initialization notice:', err);
+      }
+    }
+
+    // =========================================================================
+    // 1. CURATED DESIGNER ARCHIVE DATABASE
+    // =========================================================================
+    const BUILTIN_DESIGNERS = [
+      {
+        id: 'hishinuma',
+        name: 'Yoshiki Hishinuma',
+        en: 'Yoshiki Hishinuma',
+        jp: 'ヨシキヒシヌマ',
+        it: 'Yoshiki Hishinuma',
+        fr: 'Yoshiki Hishinuma',
+        origin: 'JP // 90s SCULPTURAL',
+        tags: [
+          { label: '初期 (Early Era)', en: '', jp: '初期', it: '', fr: '' },
+          { label: 'プリーツ (Pleats)', en: 'pleated', jp: 'プリーツ', it: 'plisse', fr: 'plisse' },
+          { label: '立体 (3D/Sculptural)', en: '3D', jp: '立体', it: '', fr: '' },
+          { label: '菱沼良樹 (Kanji)', en: 'Yoshiki Hishinuma', jp: '菱沼良樹', it: '', fr: '' },
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' }
+        ]
+      },
+      {
+        id: 'cdg',
+        name: 'Comme des Garçons',
+        en: 'Comme des Garcons',
+        jp: 'コムデギャルソン',
+        it: 'Comme des Garcons',
+        fr: 'Comme des Garcons',
+        origin: 'JP // AVANT-GARDE',
+        tags: [
+          { label: 'AD199 (90s Code)', en: 'AD199', jp: 'AD199', it: 'AD199', fr: 'AD199' },
+          { label: '本人期 (Rei Era)', en: 'archive', jp: '本人期', it: 'archive', fr: 'archive' },
+          { label: '初期 (Early Era)', en: 'vintage', jp: '初期', it: 'vintage', fr: 'vintage' },
+          { label: 'トリコ (Tricot)', en: 'Tricot', jp: 'トリコ', it: 'Tricot', fr: 'Tricot' },
+          { label: 'オムプリュス (Homme Plus)', en: 'Homme Plus', jp: 'オムプリュス', it: 'Homme Plus', fr: 'Homme Plus' }
+        ]
+      },
+      {
+        id: 'girbaud',
+        name: 'Marithé + François Girbaud',
+        en: 'Marithe Francois Girbaud',
+        jp: 'マリテフランソワジルボー',
+        it: 'Marithe Francois Girbaud',
+        fr: 'Marithe Francois Girbaud',
+        origin: 'FR // TECH DENIM',
+        tags: [
+          { label: 'Closed', en: 'Closed', jp: 'Closed', it: 'Closed', fr: 'Closed' },
+          { label: 'Shuttle', en: 'Shuttle', jp: 'シャトル', it: 'Shuttle', fr: 'Shuttle' },
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: 'Y2K', en: 'Y2K', jp: 'Y2K', it: 'Y2K', fr: 'Y2K' },
+          { label: 'archive', en: 'archive', jp: 'アーカイブ', it: 'archivio', fr: 'archive' }
+        ]
+      },
+      {
+        id: 'pleinsud',
+        name: 'Plein Sud',
+        en: 'Plein Sud',
+        jp: 'プレインスッド',
+        it: 'Plein Sud',
+        fr: 'Plein Sud',
+        origin: 'FR // FAYÇAL AMOR',
+        tags: [
+          { label: 'Faycal Amor', en: 'Faycal Amor', jp: 'Faycal Amor', it: 'Faycal Amor', fr: 'Faycal Amor' },
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: '00s', en: '00s', jp: '00s', it: '00s', fr: '00s' },
+          { label: 'archive', en: 'archive', jp: 'アーカイブ', it: 'archivio', fr: 'archive' },
+          { label: 'leather / cuir', en: 'leather', jp: 'レザー', it: 'pelle', fr: 'cuir' }
+        ]
+      },
+      {
+        id: 'yohji',
+        name: 'Yohji Yamamoto',
+        en: 'Yohji Yamamoto',
+        jp: 'ヨウジヤマモト',
+        it: 'Yohji Yamamoto',
+        fr: 'Yohji Yamamoto',
+        origin: 'JP // TAILORING',
+        tags: [
+          { label: '初期 (Early Era)', en: 'vintage', jp: '初期', it: 'vintage', fr: 'vintage' },
+          { label: "ワイズ (Y's)", en: "Y's", jp: 'ワイズ', it: "Y's", fr: "Y's" },
+          { label: 'プールオム (Pour Homme)', en: 'Pour Homme', jp: 'プールオム', it: 'Pour Homme', fr: 'Pour Homme' },
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: 'ウールギャバ (Wool Gab)', en: 'wool gabardine', jp: 'ウールギャバ', it: 'lana', fr: 'laine' }
+        ]
+      },
+      {
+        id: 'paolafrani',
+        name: 'Paola Frani',
+        en: 'Paola Frani',
+        jp: 'パオラフラーニ',
+        it: 'Paola Frani',
+        fr: 'Paola Frani',
+        origin: 'IT // 90s/Y2K',
+        tags: [
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: 'Y2K', en: 'Y2K', jp: 'Y2K', it: 'Y2K', fr: 'Y2K' },
+          { label: 'seta (Silk)', en: 'silk', jp: 'シルク', it: 'seta', fr: 'soie' },
+          { label: 'vintage', en: 'vintage', jp: 'ヴィンテージ', it: 'vintage', fr: 'vintage' }
+        ]
+      },
+      {
+        id: 'malo',
+        name: 'Malo',
+        en: 'Malo cashmere',
+        jp: 'マーロ カシミヤ',
+        it: 'Malo cashmere',
+        fr: 'Malo cachemire',
+        origin: 'IT // FLORENCE KNIT',
+        tags: [
+          { label: 'cashmere', en: 'cashmere', jp: 'カシミヤ', it: 'cashmere', fr: 'cachemire' },
+          { label: '100% cachemire', en: '100% cashmere', jp: 'カシミヤ100', it: '100% cachemire', fr: '100% cachemire' },
+          { label: 'vintage', en: 'vintage', jp: 'ヴィンテージ', it: 'vintage', fr: 'vintage' },
+          { label: 'made in Italy', en: 'made in Italy', jp: 'イタリア製', it: 'made in Italy', fr: 'made in Italy' }
+        ]
+      },
+      {
+        id: 'cucinelli',
+        name: 'Brunello Cucinelli',
+        en: 'Brunello Cucinelli',
+        jp: 'ブルネロクチネリ',
+        it: 'Brunello Cucinelli',
+        fr: 'Brunello Cucinelli',
+        origin: 'IT // SOLOMEO',
+        tags: [
+          { label: 'cashmere', en: 'cashmere', jp: 'カシミヤ', it: 'cashmere', fr: 'cachemire' },
+          { label: 'monili', en: 'monili', jp: 'モニーレ', it: 'monili', fr: 'monili' },
+          { label: 'vintage', en: 'vintage', jp: 'ヴィンテージ', it: 'vintage', fr: 'vintage' },
+          { label: 'suede / camoscio', en: 'suede', jp: 'スエード', it: 'camoscio', fr: 'daim' }
+        ]
+      },
+      {
+        id: 'prada',
+        name: 'Prada',
+        en: 'Prada',
+        jp: 'プラダ',
+        it: 'Prada',
+        fr: 'Prada',
+        origin: 'IT // MILAN ARCHIVE',
+        tags: [
+          { label: 'プラダスポーツ (Sport)', en: 'Prada Sport', jp: 'プラダスポーツ', it: 'Prada Sport', fr: 'Prada Sport' },
+          { label: 'Linea Rossa', en: 'Linea Rossa', jp: 'リネアロッサ', it: 'Linea Rossa', fr: 'Linea Rossa' },
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: '00s', en: '00s', jp: '00s', it: '00s', fr: '00s' },
+          { label: 'nylon', en: 'nylon', jp: 'ナイロン', it: 'nylon', fr: 'nylon' }
+        ]
+      },
+      {
+        id: 'miumiu',
+        name: 'Miu Miu',
+        en: 'Miu Miu',
+        jp: 'ミュウミュウ',
+        it: 'Miu Miu',
+        fr: 'Miu Miu',
+        origin: 'IT // 90s/00s',
+        tags: [
+          { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' },
+          { label: '00s', en: '00s', jp: '00s', it: '00s', fr: '00s' },
+          { label: 'アーカイブ (Archive)', en: 'archive', jp: 'アーカイブ', it: 'archivio', fr: 'archive' },
+          { label: 'leather / pelle', en: 'leather', jp: 'レザー', it: 'pelle', fr: 'cuir' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. GARMENT AUTO-TRANSLATION DICTIONARY
+    // =========================================================================
+    const GARMENT_CHIPS = [
+      { label: 'Jacket', en: 'jacket', jp: 'ジャケット', it: 'giacca', fr: 'veste' },
+      { label: 'Coat', en: 'coat', jp: 'コート', it: 'cappotto', fr: 'manteau' },
+      { label: 'Knit / Sweater', en: 'knit', jp: 'ニット', it: 'maglione', fr: 'pull' },
+      { label: 'Top / Shirt', en: 'top', jp: 'トップス', it: 'maglia', fr: 'haut' },
+      { label: 'Skirt', en: 'skirt', jp: 'スカート', it: 'gonna', fr: 'jupe' },
+      { label: 'Pants / Denim', en: 'pants', jp: 'パンツ', it: 'pantaloni', fr: 'pantalon' },
+      { label: 'Dress', en: 'dress', jp: 'ワンピース', it: 'abito', fr: 'robe' },
+      { label: 'Bag', en: 'bag', jp: 'バッグ', it: 'borsa', fr: 'sac' },
+      { label: 'Shoes', en: 'shoes', jp: 'シューズ', it: 'scarpe', fr: 'chaussures' },
+      { label: 'Accessories', en: 'accessories', jp: 'アクセサリー', it: 'accessori', fr: 'accessoires' }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      selectedDesignerId: 'hishinuma',
+      activeTagIndices: [],
+      selectedGarmentChip: null,
+      customGarmentText: '',
+      customDesigners: [],
+      savedPresets: []
+    };
+
+    const DEFAULT_PRESETS = [
+      {
+        name: 'Hishinuma Pleats JP',
+        designerId: 'hishinuma',
+        en: 'Yoshiki Hishinuma',
+        jp: 'ヨシキヒシヌマ',
+        tags: [1],
+        garmentChip: null,
+        garmentText: '',
+        newest: true,
+        archive: false,
+        era: false,
+        maxUsd: ''
+      },
+      {
+        name: '90s Prada Sport',
+        designerId: 'prada',
+        en: 'Prada',
+        jp: 'プラダ',
+        tags: [0, 2],
+        garmentChip: 0,
+        garmentText: 'jacket',
+        newest: true,
+        archive: false,
+        era: false,
+        maxUsd: '450'
+      },
+      {
+        name: 'Malo 100% Cashmere',
+        designerId: 'malo',
+        en: 'Malo cashmere',
+        jp: 'マーロ カシミヤ',
+        tags: [1],
+        garmentChip: 2,
+        garmentText: 'knit',
+        newest: true,
+        archive: false,
+        era: false,
+        maxUsd: '250'
+      },
+      {
+        name: 'CdG AD199 Archive',
+        designerId: 'cdg',
+        en: 'Comme des Garcons',
+        jp: 'コムデギャルソン',
+        tags: [0, 1],
+        garmentChip: null,
+        garmentText: '',
+        newest: true,
+        archive: false,
+        era: false,
+        maxUsd: ''
+      }
+    ];
+
+    // =========================================================================
+    // 4. INITIALIZATION & STORAGE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initPWA();
+      loadStorageData();
+      renderDesignerPills();
+      renderGarmentChips();
+      selectDesigner('hishinuma');
+      renderSavedPresets();
+    });
+
+    function getAllDesigners() {
+      return [...BUILTIN_DESIGNERS, ...state.customDesigners];
+    }
+
+    function loadStorageData() {
+      try {
+        const rawPresets = localStorage.getItem('archive_hub_presets_v1');
+        if (rawPresets) {
+          state.savedPresets = JSON.parse(rawPresets);
+        } else {
+          state.savedPresets = [...DEFAULT_PRESETS];
+          localStorage.setItem('archive_hub_presets_v1', JSON.stringify(state.savedPresets));
+        }
+
+        const rawCustomDesigners = localStorage.getItem('archive_hub_custom_designers_v1');
+        if (rawCustomDesigners) {
+          state.customDesigners = JSON.parse(rawCustomDesigners);
+        }
+      } catch (e) {
+        state.savedPresets = [...DEFAULT_PRESETS];
+        state.customDesigners = [];
+      }
+    }
+
+    // =========================================================================
+    // 5. CUSTOM DESIGNER MODAL & ACTIONS
+    // =========================================================================
+    function toggleCustomDesignerModal() {
+      const modal = document.getElementById('custom-designer-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function closeCustomDesignerModal(e) {
+      if (e.target.id === 'custom-designer-modal') {
+        toggleCustomDesignerModal();
+      }
+    }
+
+    function saveCustomDesigner() {
+      const name = document.getElementById('new-designer-name').value.trim();
+      const en = document.getElementById('new-designer-en').value.trim() || name;
+      const jp = document.getElementById('new-designer-jp').value.trim() || en;
+      const origin = document.getElementById('new-designer-origin').value.trim() || 'CUSTOM // ARCHIVE';
+      const tagsRaw = document.getElementById('new-designer-tags').value.trim();
+
+      if (!name) {
+        showToast('Please enter a designer display name');
+        return;
+      }
+
+      const customTags = tagsRaw
+        ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean).map(t => ({
+            label: t,
+            en: t,
+            jp: t,
+            it: t,
+            fr: t
+          }))
+        : [
+            { label: 'archive', en: 'archive', jp: 'アーカイブ', it: 'archivio', fr: 'archive' },
+            { label: '90s', en: '90s', jp: '90s', it: '90s', fr: '90s' }
+          ];
+
+      const newId = 'custom_' + Date.now();
+      const newObj = {
+        id: newId,
+        isCustom: true,
+        name,
+        en,
+        jp,
+        it: en,
+        fr: en,
+        origin: origin.toUpperCase(),
+        tags: customTags
+      };
+
+      state.customDesigners.push(newObj);
+      try {
+        localStorage.setItem('archive_hub_custom_designers_v1', JSON.stringify(state.customDesigners));
+      } catch (e) {}
+
+      // Reset inputs
+      document.getElementById('new-designer-name').value = '';
+      document.getElementById('new-designer-en').value = '';
+      document.getElementById('new-designer-jp').value = '';
+      document.getElementById('new-designer-origin').value = '';
+      document.getElementById('new-designer-tags').value = '';
+
+      toggleCustomDesignerModal();
+      selectDesigner(newId);
+      showToast(`Added "${name}" to roster`);
+    }
+
+    function removeCustomDesigner(id, event) {
+      event.stopPropagation();
+      state.customDesigners = state.customDesigners.filter(d => d.id !== id);
+      try {
+        localStorage.setItem('archive_hub_custom_designers_v1', JSON.stringify(state.customDesigners));
+      } catch (e) {}
+
+      if (state.selectedDesignerId === id) {
+        selectDesigner('hishinuma');
+      } else {
+        renderDesignerPills();
+      }
+      showToast('Removed custom designer');
+    }
+
+    // =========================================================================
+    // 6. UI RENDERERS
+    // =========================================================================
+    function renderDesignerPills() {
+      const container = document.getElementById('designer-pills');
+      const allDesigners = getAllDesigners();
+      container.innerHTML = allDesigners.map(d => {
+        const isActive = state.selectedDesignerId === d.id;
+        if (d.isCustom) {
+          return `
+            <div class="inline-flex items-center rounded-md border border-borderHairline overflow-hidden ${isActive ? 'pill-active' : 'bg-stoneBg hover:border-ink'} transition">
+              <button
+                id="pill-${d.id}"
+                onclick="selectDesigner('${d.id}')"
+                class="px-2.5 py-1.5 text-xs font-medium"
+              >
+                ${d.name}
+              </button>
+              <button
+                onclick="removeCustomDesigner('${d.id}', event)"
+                title="Remove custom designer"
+                class="px-1.5 py-1.5 text-xs opacity-60 hover:opacity-100 hover:text-terracotta border-l ${isActive ? 'border-stoneBg/20' : 'border-borderHairline'}"
+              >
+                ×
+              </button>
+            </div>
+          `;
+        }
+        return `
+          <button
+            id="pill-${d.id}"
+            onclick="selectDesigner('${d.id}')"
+            class="px-3 py-1.5 text-xs font-medium rounded-md border border-borderHairline bg-stoneBg hover:border-ink transition ${isActive ? 'pill-active' : ''}"
+          >
+            ${d.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDesigner(id) {
+      state.selectedDesignerId = id;
+      state.activeTagIndices = [];
+      const designer = getAllDesigners().find(d => d.id === id);
+      if (!designer) return;
+
+      document.getElementById('input-designer-en').value = designer.en;
+      document.getElementById('input-designer-jp').value = designer.jp;
+      document.getElementById('designer-origin-badge').textContent = designer.origin;
+
+      renderDesignerPills();
+      renderDesignerArchiveTags(designer);
+      updateAll();
+    }
+
+    function renderDesignerArchiveTags(designer) {
+      const container = document.getElementById('designer-archive-tags');
+      container.innerHTML = designer.tags.map((tag, idx) => {
+        const isActive = state.activeTagIndices.includes(idx);
+        return `
+          <button
+            onclick="toggleArchiveTag(${idx})"
+            class="px-2.5 py-1 text-xs font-mono rounded border border-borderStrong bg-stoneBg hover:border-olive transition ${isActive ? 'tag-active' : ''}"
+          >
+            ${isActive ? '✓ ' : '+ '}${tag.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleArchiveTag(idx) {
+      const pos = state.activeTagIndices.indexOf(idx);
+      if (pos > -1) {
+        state.activeTagIndices.splice(pos, 1);
+      } else {
+        state.activeTagIndices.push(idx);
+      }
+      const designer = getAllDesigners().find(d => d.id === state.selectedDesignerId);
+      if (designer) renderDesignerArchiveTags(designer);
+      updateAll();
+    }
+
+    function clearSelectedTags() {
+      state.activeTagIndices = [];
+      const designer = getAllDesigners().find(d => d.id === state.selectedDesignerId);
+      if (designer) renderDesignerArchiveTags(designer);
+      updateAll();
+    }
+
+    function renderGarmentChips() {
+      const container = document.getElementById('garment-chips');
+      container.innerHTML = GARMENT_CHIPS.map((g, idx) => {
+        const isActive = state.selectedGarmentChip === idx;
+        return `
+          <button
+            onclick="selectGarmentChip(${idx})"
+            class="px-2.5 py-1 text-xs rounded border border-borderHairline bg-stoneBg hover:border-ink transition ${isActive ? 'pill-active' : ''}"
+          >
+            ${g.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectGarmentChip(idx) {
+      if (state.selectedGarmentChip === idx) {
+        state.selectedGarmentChip = null;
+        document.getElementById('input-garment').value = '';
+        state.customGarmentText = '';
+      } else {
+        state.selectedGarmentChip = idx;
+        document.getElementById('input-garment').value = GARMENT_CHIPS[idx].en;
+        state.customGarmentText = GARMENT_CHIPS[idx].en;
+      }
+      renderGarmentChips();
+      updateAll();
+    }
+
+    function handleGarmentInput() {
+      const val = document.getElementById('input-garment').value.trim();
+      state.customGarmentText = val;
+      const matchIdx = GARMENT_CHIPS.findIndex(g => g.en.toLowerCase() === val.toLowerCase());
+      state.selectedGarmentChip = matchIdx > -1 ? matchIdx : null;
+      renderGarmentChips();
+      updateAll();
+    }
+
+    function clearGarment() {
+      state.selectedGarmentChip = null;
+      state.customGarmentText = '';
+      document.getElementById('input-garment').value = '';
+      renderGarmentChips();
+      updateAll();
+    }
+
+    // =========================================================================
+    // 7. QUERY CONSTRUCTION & CURRENCY LOGIC
+    // =========================================================================
+    function buildQueries() {
+      const designer = getAllDesigners().find(d => d.id === state.selectedDesignerId);
+      const baseEn = document.getElementById('input-designer-en').value.trim();
+      const baseJp = document.getElementById('input-designer-jp').value.trim();
+
+      const useArchive = document.getElementById('toggle-archive').checked;
+      const useEra = document.getElementById('toggle-era').checked;
+
+      let tagsEn = [], tagsJp = [], tagsIt = [], tagsFr = [];
+      if (designer) {
+        state.activeTagIndices.forEach(idx => {
+          const t = designer.tags[idx];
+          if (t) {
+            if (t.en) tagsEn.push(t.en);
+            if (t.jp) tagsJp.push(t.jp);
+            if (t.it) tagsIt.push(t.it);
+            if (t.fr) tagsFr.push(t.fr);
+          }
+        });
+      }
+
+      let gEn = '', gJp = '', gIt = '', gFr = '';
+      if (state.selectedGarmentChip !== null) {
+        const chip = GARMENT_CHIPS[state.selectedGarmentChip];
+        gEn = chip.en;
+        gJp = chip.jp;
+        gIt = chip.it;
+        gFr = chip.fr;
+      } else if (state.customGarmentText) {
+        gEn = state.customGarmentText;
+        gJp = state.customGarmentText;
+        gIt = state.customGarmentText;
+        gFr = state.customGarmentText;
+      }
+
+      const assemble = (parts) => {
+        const seen = new Set();
+        return parts
+          .filter(Boolean)
+          .map(p => p.trim())
+          .filter(p => {
+            const lower = p.toLowerCase();
+            if (seen.has(lower)) return false;
+            seen.add(lower);
+            return true;
+          })
+          .join(' ');
+      };
+
+      const qEn = assemble([
+        baseEn,
+        ...tagsEn,
+        gEn,
+        useArchive ? 'archive' : '',
+        useEra ? '90s' : ''
+      ]);
+
+      const qJp = assemble([
+        baseJp || baseEn,
+        ...tagsJp,
+        gJp,
+        useArchive ? '初期' : '',
+        useEra ? '90s' : ''
+      ]);
+
+      const qIt = assemble([
+        baseEn,
+        ...tagsIt,
+        gIt,
+        useArchive ? 'archivio' : '',
+        useEra ? '90s' : ''
+      ]);
+
+      const qFr = assemble([
+        baseEn,
+        ...tagsFr,
+        gFr,
+        useArchive ? 'archive' : '',
+        useEra ? '90s' : ''
+      ]);
+
+      return { en: qEn, jp: qJp, it: qIt, fr: qFr };
+    }
+
+    function getBudgetValues() {
+      const usdRaw = parseFloat(document.getElementById('input-max-usd').value);
+      const fxJpy = parseFloat(document.getElementById('fx-jpy').value) || 152;
+      const fxEur = parseFloat(document.getElementById('fx-eur').value) || 0.92;
+      const fxGbp = parseFloat(document.getElementById('fx-gbp').value) || 0.78;
+
+      if (!isNaN(usdRaw) && usdRaw > 0) {
+        const jpy = Math.round(usdRaw * fxJpy);
+        const eur = Math.round(usdRaw * fxEur);
+        const gbp = Math.round(usdRaw * fxGbp);
+        document.getElementById('converted-jpy').textContent = `¥${jpy.toLocaleString()}`;
+        document.getElementById('converted-eur').textContent = `€${eur.toLocaleString()}`;
+        return { usd: Math.round(usdRaw), jpy, eur, gbp };
+      } else {
+        document.getElementById('converted-jpy').textContent = '¥ —';
+        document.getElementById('converted-eur').textContent = '€ —';
+        return { usd: null, jpy: null, eur: null, gbp: null };
+      }
+    }
+
+    // =========================================================================
+    // 8. PLATFORM URL GENERATORS (JP, EU, US)
+    // =========================================================================
+    function generatePlatformLinks(queries, budget, sortNewest) {
+      const encEn = encodeURIComponent(queries.en);
+      const encJp = encodeURIComponent(queries.jp);
+      const encIt = encodeURIComponent(queries.it);
+      const encFr = encodeURIComponent(queries.fr);
+
+      // --- JAPAN PLATFORMS ---
+      const jpPlatforms = [
+        {
+          name: 'Buyee — Yahoo! Auctions JP',
+          badge: 'AUCTION / SNIPE',
+          note: 'Best for rare 90s Hishinuma, CdG, Yohji',
+          url: `https://buyee.jp/item/search/query/${encJp}?translationType=1${sortNewest ? '&sort=end&order=d' : ''}${budget.jpy ? `&aucmaxprice=${budget.jpy}` : ''}`
+        },
+        {
+          name: 'Buyee — Mercari Japan',
+          badge: 'FIXED PRICE',
+          note: 'Fastest turnover for Japanese archive',
+          url: `https://buyee.jp/mercari/search?keyword=${encJp}${sortNewest ? '&sort=created_time&order=desc' : ''}${budget.jpy ? `&price_max=${budget.jpy}` : ''}`
+        },
+        {
+          name: 'ZenMarket — Multi-JP',
+          badge: 'MERCARI / RAKUMA / Y!JP',
+          note: 'Searches Mercari, Yahoo! & Rakuma together',
+          url: `https://zenmarket.jp/en/mercari.aspx?q=${encJp}${budget.jpy ? `&pmax=${budget.jpy}` : ''}`
+        },
+        {
+          name: 'FromJapan — Global Proxy',
+          badge: 'ALL JP SITES',
+          note: 'Aggregates Yahoo!, Rakuma, Surugaya & more',
+          url: `https://www.fromjapan.co.jp/japan/en/item/search/${encJp}/Al_11_1_1_1_1_1_1_1_1_1_1`
+        },
+        {
+          name: '2nd Street Japan',
+          badge: 'CURATED THRIFT',
+          note: 'Undervalued second-hand luxury chains',
+          url: `https://www.2ndstreet.jp/search?keyword=${encJp}${sortNewest ? '&sortBy=arrival' : ''}`
+        },
+        {
+          name: 'Ragtag Japan',
+          badge: 'ARCHIVE SPECIALIST',
+          note: 'Top Japanese designer consignment',
+          url: `https://www.ragtag.jp/search?q=${encJp}${sortNewest ? '&s=1' : ''}`
+        }
+      ];
+
+      // --- EUROPE PLATFORMS ---
+      const euPlatforms = [
+        {
+          name: 'Vinted France',
+          badge: 'FR / BE / NL / ES / IT',
+          note: 'Huge pool for Girbaud, Plein Sud, CdG',
+          url: `https://www.vinted.fr/catalog?search_text=${encFr}${sortNewest ? '&order=newest_first' : ''}${budget.eur ? `&price_to=${budget.eur}` : ''}`
+        },
+        {
+          name: 'Vinted Italy',
+          badge: 'ITALIAN ARCHIVE',
+          note: 'Best source for Prada, Miu Miu, Malo, Paola Frani',
+          url: `https://www.vinted.it/catalog?search_text=${encIt}${sortNewest ? '&order=newest_first' : ''}${budget.eur ? `&price_to=${budget.eur}` : ''}`
+        },
+        {
+          name: 'Vinted UK',
+          badge: 'UK MARKET',
+          note: 'Strong for 90s/00s London & European archive',
+          url: `https://www.vinted.co.uk/catalog?search_text=${encEn}${sortNewest ? '&order=newest_first' : ''}${budget.gbp ? `&price_to=${budget.gbp}` : ''}`
+        },
+        {
+          name: 'Subito.it (Italy)',
+          badge: 'LOCAL ITALIAN',
+          note: 'Direct Italian classifieds — hidden gems',
+          url: `https://www.subito.it/annunci-italia/vendita/abbigliamento-accessori/?q=${encIt}`
+        },
+        {
+          name: 'Leboncoin (France)',
+          badge: 'LOCAL FRENCH',
+          note: 'French local market for Girbaud & Plein Sud',
+          url: `https://www.leboncoin.fr/recherche?category=22&text=${encFr}${budget.eur ? `&price=min-${budget.eur}` : ''}`
+        },
+        {
+          name: 'Wallapop (Spain / EU)',
+          badge: 'SOUTH EU',
+          note: 'Spanish & Southern European listings',
+          url: `https://es.wallapop.com/app/search?keywords=${encIt}${sortNewest ? '&order_by=newest' : ''}${budget.eur ? `&max_sale_price=${budget.eur}` : ''}`
+        }
+      ];
+
+      // --- US & GLOBAL PLATFORMS ---
+      const usPlatforms = [
+        {
+          name: 'eBay Global',
+          badge: 'WORLDWIDE',
+          note: 'Includes international sellers & auctions',
+          url: `https://www.ebay.com/sch/i.html?_nkw=${encEn}${sortNewest ? '&_sop=10' : ''}${budget.usd ? `&_udhi=${budget.usd}` : ''}`
+        },
+        {
+          name: 'Poshmark US',
+          badge: 'CLOSET FINDS',
+          note: 'Great for mislabeled Malo, Cucinelli, Paola Frani',
+          url: `https://poshmark.com/search?query=${encEn}&type=listings${sortNewest ? '&sort_by=added_desc' : ''}${budget.usd ? `&max_price=${budget.usd}` : ''}`
+        },
+        {
+          name: 'Depop',
+          badge: 'Y2K / ARCHIVE',
+          note: 'Strong for Miu Miu, Plein Sud, Girbaud',
+          url: `https://www.depop.com/search/?q=${encEn}${budget.usd ? `&priceMax=${budget.usd}` : ''}`
+        },
+        {
+          name: 'Mercari US',
+          badge: 'DOMESTIC',
+          note: 'Quick-flip domestic listings',
+          url: `https://www.mercari.com/search/?keyword=${encEn}${sortNewest ? '&sortBy=2' : ''}${budget.usd ? `&maxPrice=${budget.usd * 100}` : ''}`
+        },
+        {
+          name: 'Grailed',
+          badge: 'ARCHIVE INDEX',
+          note: 'Curated menswear & unisex archive',
+          url: `https://www.grailed.com/shop?query=${encEn}${sortNewest ? '&sort=most_recent' : ''}${budget.usd ? `&price_to=${budget.usd}` : ''}`
+        },
+        {
+          name: 'Vestiaire Collective',
+          badge: 'EU / US LUXURY',
+          note: 'Authenticated European & US designer pieces',
+          url: `https://www.vestiairecollective.com/search/?q=${encEn}`
+        },
+        {
+          name: 'The RealReal',
+          badge: 'CONSIGNMENT',
+          note: 'High volume — check poorly tagged items',
+          url: `https://www.therealreal.com/products?keywords=${encEn}${sortNewest ? '&sort=newest' : ''}`
+        }
+      ];
+
+      return { jp: jpPlatforms, eu: euPlatforms, us: usPlatforms };
+    }
+
+    let currentLinks = { jp: [], eu: [], us: [] };
+
+    function updateAll() {
+      const queries = buildQueries();
+      const budget = getBudgetValues();
+      const sortNewest = document.getElementById('toggle-newest').checked;
+
+      document.getElementById('preview-en').textContent = queries.en || '—';
+      document.getElementById('preview-jp').textContent = queries.jp || '—';
+      document.getElementById('preview-it').textContent = queries.it || '—';
+      document.getElementById('preview-fr').textContent = queries.fr || '—';
+
+      currentLinks = generatePlatformLinks(queries, budget, sortNewest);
+
+      renderRegionCards('links-jp', currentLinks.jp);
+      renderRegionCards('links-eu', currentLinks.eu);
+      renderRegionCards('links-us', currentLinks.us);
+    }
+
+    function renderRegionCards(containerId, items) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map(item => `
+        <a
+          href="${item.url}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block p-3 rounded-md border border-borderHairline bg-stoneBg/60 hover:bg-surface hover:border-ink transition group"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-ink group-hover:underline">${item.name}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface border border-borderHairline text-inkMuted shrink-0">
+              ${item.badge} ↗
+            </span>
+          </div>
+          <p class="text-[11px] text-inkMuted mt-1">${item.note}</p>
+        </a>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. ACTIONS: BATCH OPEN, COPY, BOOKMARKS, MODALS, INDEX.HTML EXPORT
+    // =========================================================================
+    function openRegion(regionKey) {
+      const list = currentLinks[regionKey] || [];
+      if (!list.length) return;
+      showToast(`Launching ${list.length} ${regionKey.toUpperCase()} tabs...`);
+      list.forEach((item, idx) => {
+        setTimeout(() => {
+          window.open(item.url, '_blank', 'noopener,noreferrer');
+        }, idx * 120);
+      });
+    }
+
+    function copyQuery(lang) {
+      const text = document.getElementById(`preview-${lang}`).textContent;
+      if (!text || text === '—') return;
+      
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${lang.toUpperCase()}: "${text}"`);
+      } catch (err) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleSizeDrawer() {
+      const drawer = document.getElementById('size-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function toggleInstallModal() {
+      const modal = document.getElementById('install-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function closeInstallModal(e) {
+      if (e.target.id === 'install-modal') {
+        toggleInstallModal();
+      }
+    }
+
+    function renderSavedPresets() {
+      const container = document.getElementById('saved-presets-container');
+      if (!state.savedPresets.length) {
+        container.innerHTML = `<span class="text-xs text-inkMuted italic">No saved hunts yet.</span>`;
+        return;
+      }
+      container.innerHTML = state.savedPresets.map((p, idx) => `
+        <div class="inline-flex items-center bg-stoneBg border border-borderHairline rounded-md overflow-hidden text-xs">
+          <button onclick="applyPreset(${idx})" class="px-2.5 py-1 hover:bg-surfaceSubtle font-medium transition">
+            ${p.name}
+          </button>
+          <button onclick="deletePreset(${idx})" title="Remove bookmark" class="px-1.5 py-1 text-inkMuted hover:text-terracotta border-l border-borderHairline transition">
+            ×
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function saveCurrentPreset() {
+      const enName = document.getElementById('input-designer-en').value.trim() || 'Custom';
+      const garment = document.getElementById('input-garment').value.trim();
+      const label = garment ? `${enName} (${garment})` : enName;
+
+      const preset = {
+        name: label,
+        designerId: state.selectedDesignerId,
+        en: document.getElementById('input-designer-en').value.trim(),
+        jp: document.getElementById('input-designer-jp').value.trim(),
+        tags: [...state.activeTagIndices],
+        garmentChip: state.selectedGarmentChip,
+        garmentText: document.getElementById('input-garment').value.trim(),
+        newest: document.getElementById('toggle-newest').checked,
+        archive: document.getElementById('toggle-archive').checked,
+        era: document.getElementById('toggle-era').checked,
+        maxUsd: document.getElementById('input-max-usd').value
+      };
+
+      state.savedPresets.unshift(preset);
+      if (state.savedPresets.length > 10) state.savedPresets.pop();
+      try {
+        localStorage.setItem('archive_hub_presets_v1', JSON.stringify(state.savedPresets));
+      } catch (e) {}
+      renderSavedPresets();
+      showToast(`Bookmarked "${label}"`);
+    }
+
+    function applyPreset(idx) {
+      const p = state.savedPresets[idx];
+      if (!p) return;
+
+      const exists = getAllDesigners().some(d => d.id === p.designerId);
+      state.selectedDesignerId = exists ? p.designerId : 'hishinuma';
+      state.activeTagIndices = p.tags ? [...p.tags] : [];
+      state.selectedGarmentChip = p.garmentChip !== undefined ? p.garmentChip : null;
+      state.customGarmentText = p.garmentText || '';
+
+      renderDesignerPills();
+      const designer = getAllDesigners().find(d => d.id === state.selectedDesignerId);
+      if (designer) {
+        document.getElementById('designer-origin-badge').textContent = designer.origin;
+        renderDesignerArchiveTags(designer);
+      }
+
+      document.getElementById('input-designer-en').value = p.en || '';
+      document.getElementById('input-designer-jp').value = p.jp || '';
+      document.getElementById('input-garment').value = p.garmentText || '';
+      document.getElementById('toggle-newest').checked = !!p.newest;
+      document.getElementById('toggle-archive').checked = !!p.archive;
+      document.getElementById('toggle-era').checked = !!p.era;
+      document.getElementById('input-max-usd').value = p.maxUsd || '';
+
+      renderGarmentChips();
+      updateAll();
+      showToast(`Loaded "${p.name}"`);
+    }
+
+    function deletePreset(idx) {
+      state.savedPresets.splice(idx, 1);
+      try {
+        localStorage.setItem('archive_hub_presets_v1', JSON.stringify(state.savedPresets));
+      } catch (e) {}
+      renderSavedPresets();
+    }
+
+    function downloadStandalone() {
+      // Clone document and strip dynamic blob URLs so exported index.html regenerates cleanly on load
+      const clone = document.documentElement.cloneNode(true);
+      const manifestEl = clone.querySelector('#pwa-manifest');
+      if (manifestEl) manifestEl.setAttribute('href', '');
+      const appleIconEl = clone.querySelector('#apple-touch-icon');
+      if (appleIconEl) appleIconEl.setAttribute('href', '');
+      const favIconEl = clone.querySelector('#favicon-icon');
+      if (favIconEl) favIconEl.setAttribute('href', '');
+
+      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded index.html — ready for Netlify Drop or GitHub Pages');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+  </script>
+
+</body></html>
